@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blufball — Honey Badger Don't Care</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1a1a;
+    --surface: #242424;
+    --surface2: #2e2e2e;
+    --text: #f0ede6;
+    --text-dim: #8a8780;
+    --accent: #f5c542;
+    --orange: #e85d04;
+    --teal: #2a9d8f;
+    --purple: #9b72cf;
+    --red: #e63946;
+    --green: #52b788;
+    --radius: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .grain {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.25rem 0.75rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .header h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(2.2rem, 7vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .header h1 span {
+    color: var(--accent);
+  }
+
+  .header .tagline {
+    font-size: 1rem;
+    color: var(--text-dim);
+    font-style: italic;
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  .badger-art {
+    font-size: 3.5rem;
+    margin-bottom: 0.5rem;
+    filter: saturate(0.8);
+  }
+
+  /* FORM */
+  .input-area {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #333;
+  }
+
+  .input-area label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .topic-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid #444;
+    border-radius: 4px;
+    padding: 0.85rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 1.25rem;
+  }
+
+  .topic-input::placeholder { color: #555; }
+  .topic-input:focus { border-color: var(--accent); }
+
+  .situations {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .sit-btn {
+    flex: 1;
+    min-width: 120px;
+    background: var(--bg);
+    border: 1px solid #444;
+    border-radius: 4px;
+    padding: 0.7rem 0.5rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--text-dim);
+  }
+
+  .sit-btn:hover { border-color: #666; color: var(--text); }
+
+  .sit-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(245, 197, 66, 0.06);
+  }
+
+  .sit-btn .sit-emoji { font-size: 1.2rem; display: block; margin-bottom: 0.25rem; }
+
+  .sit-btn .sit-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .go-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .go-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .go-btn:active { transform: translateY(0); }
+  .go-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* LOADING */
+  .loading-area {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  .loading-badger {
+    font-size: 3rem;
+    animation: waddle 0.6s ease-in-out infinite alternate;
+    display: inline-block;
+  }
+
+  @keyframes waddle {
+    0% { transform: rotate(-8deg) translateX(-4px); }
+    100% { transform: rotate(8deg) translateX(4px); }
+  }
+
+  .loading-quip {
+    font-style: italic;
+    color: var(--text-dim);
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    min-height: 1.5em;
+    transition: opacity 0.3s;
+  }
+
+  /* RESULTS */
+  .results {
+    animation: fadeUp 0.4s ease-out;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .results-header h2 {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .results-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .bluff-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+    border-left: 3px solid #555;
+    transition: transform 0.15s;
+  }
+
+  .bluff-card:hover { transform: translateX(3px); }
+
+  .bluff-card[data-type="phrase"]  { border-left-color: var(--orange); }
+  .bluff-card[data-type="fact"]    { border-left-color: var(--teal); }
+  .bluff-card[data-type="opinion"] { border-left-color: var(--purple); }
+  .bluff-card[data-type="exit"]    { border-left-color: var(--red); }
+
+  .card-badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    margin-bottom: 0.6rem;
+    font-weight: 700;
+  }
+
+  .bluff-card[data-type="phrase"]  .card-badge { background: rgba(232,93,4,0.15); color: var(--orange); }
+  .bluff-card[data-type="fact"]    .card-badge { background: rgba(42,157,143,0.15); color: var(--teal); }
+  .bluff-card[data-type="opinion"] .card-badge { background: rgba(155,114,207,0.15); color: var(--purple); }
+  .bluff-card[data-type="exit"]    .card-badge { background: rgba(230,57,70,0.15); color: var(--red); }
+
+  .card-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .card-text em {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+
+  .coach-note {
+    background: rgba(245, 197, 66, 0.06);
+    border: 1px dashed rgba(245, 197, 66, 0.25);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .coach-note strong {
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+
+  .error-msg {
+    text-align: center;
+    padding: 2rem;
+    color: var(--red);
+    font-style: italic;
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 1.5rem auto 0;
+    background: none;
+    border: 1px solid #444;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .footer {
+    text-align: center;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #2a2a2a;
+    font-size: 0.75rem;
+    color: #444;
+    font-family: 'Space Mono', monospace;
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="badger-art">🦡</div>
+    <div class="header-badge">Est. Whenever · No Research Required</div>
+    <h1>BLUF<span>BALL</span></h1>
+    <p class="tagline">Honey badger don't care if you didn't read the article. Here's what to say anyway.</p>
+  </div>
+
+  <div id="app-input" class="input-area">
+    <label>What are people talking about?</label>
+    <input class="topic-input" id="topic" type="text" placeholder='e.g. "tariffs", "that Netflix show", "AI"' />
+
+    <label>Where do you need to survive?</label>
+    <div class="situations" id="situations">
+      <button class="sit-btn active" data-sit="watercooler" onclick="pickSit(this)">
+        <span class="sit-emoji">☕</span>
+        <span class="sit-label">Water Cooler</span>
+      </button>
+      <button class="sit-btn" data-sit="firstdate" onclick="pickSit(this)">
+        <span class="sit-emoji">🍷</span>
+        <span class="sit-label">First Date</span>
+      </button>
+      <button class="sit-btn" data-sit="online" onclick="pickSit(this)">
+        <span class="sit-emoji">📱</span>
+        <span class="sit-label">Online</span>
+      </button>
+    </div>
+
+    <button class="go-btn" id="go-btn" onclick="generate()">
+      🦡 HONEY BADGER, HELP ME BLUFF
+    </button>
+  </div>
+
+  <div id="loading-area" class="loading-area" style="display:none">
+    <div class="loading-badger">🦡</div>
+    <div class="loading-quip" id="loading-quip"></div>
+  </div>
+
+  <div id="results-area" style="display:none"></div>
+
+  <div class="footer">
+    Blufball™ — Inspired by The IT Crowd · Honey Badger Don't Care · You Got This
+  </div>
+</div>
+
+<script>
+const QUIPS = [
+  "Honey badger is sniffing around the news...",
+  "Doesn't really get it... generating takes anyway...",
+  "Rummaging through headlines with zero context...",
+  "Honey badger found something. No idea what it means...",
+  "Assembling your bluff kit...",
+  "Honey badger don't care about nuance...",
+  "Skimming just enough to be dangerous...",
+  "Building confidence from absolutely nothing...",
+  "Pretending to read... okay done pretending...",
+  "Honey badger grabbed a headline and is running with it...",
+];
+
+const SIT_LABELS = {
+  watercooler: "Water Cooler",
+  firstdate: "First Date",
+  online: "Online",
+};
+
+let currentSit = "watercooler";
+let quipInterval = null;
+
+function pickSit(btn) {
+  document.querySelectorAll('.sit-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSit = btn.dataset.sit;
+}
+
+document.getElementById('topic').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') generate();
+});
+
+function startLoading() {
+  const el = document.getElementById('loading-quip');
+  const area = document.getElementById('loading-area');
+  area.style.display = 'block';
+  let idx = Math.floor(Math.random() * QUIPS.length);
+  el.textContent = QUIPS[idx];
+  quipInterval = setInterval(() => {
+    el.style.opacity = '0';
+    setTimeout(() => {
+      idx = (idx + 1) % QUIPS.length;
+      el.textContent = QUIPS[idx];
+      el.style.opacity = '1';
+    }, 300);
+  }, 2400);
+}
+
+function stopLoading() {
+  document.getElementById('loading-area').style.display = 'none';
+  clearInterval(quipInterval);
+}
+
+async function generate() {
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) return;
+
+  const btn = document.getElementById('go-btn');
+  btn.disabled = true;
+  document.getElementById('results-area').style.display = 'none';
+  startLoading();
+
+  const sitLabel = SIT_LABELS[currentSit];
+
+  const prompt = `You are the Honey Badger — an unhinged but lovable conversation coach. Your job is to help someone bluff their way through a conversation about a topic they know NOTHING about. This is inspired by "Bluffball" from The IT Crowd.
+
+The user needs to survive a "${sitLabel}" conversation about: "${topic}"
+
+First, use web search to find out what's currently happening with this topic. Then generate a bluff kit.
+
+You MUST respond with ONLY a JSON object, no markdown, no backticks, no preamble. The JSON must have this exact structure:
+{
+  "topic_summary": "A one-sentence honey-badger-style summary of what this topic is apparently about",
+  "cards": [
+    {
+      "type": "phrase",
+      "text": "A stock phrase they can drop into conversation that works no matter what. Should sound natural for a ${sitLabel} situation.",
+      "coach_voice": ""
+    },
+    {
+      "type": "phrase",
+      "text": "Another stock phrase, different angle",
+      "coach_voice": ""
+    },
+    {
+      "type": "fact",
+      "text": "One real, specific, true fact from the news that they can use as an anchor. Include a specific name, number, or event.",
+      "coach_voice": "A short honey-badger-style tip on how to deploy this fact"
+    },
+    {
+      "type": "fact",
+      "text": "Another real fact, different angle",
+      "coach_voice": ""
+    },
+    {
+      "type": "opinion",
+      "text": "A safe, hedge-able opinion they can express without getting into trouble. Should feel natural.",
+      "coach_voice": "Honey badger coaching on delivery"
+    },
+    {
+      "type": "exit",
+      "text": "An emergency exit line to use when someone starts asking follow-up questions they can't answer.",
+      "coach_voice": "When to deploy this escape route"
+    }
+  ],
+  "badger_pep_talk": "A short, funny honey-badger-style pep talk to send them off. 1-2 sentences max. Channel the energy of 'honey badger don't care'."
+}
+
+IMPORTANT RULES:
+- The phrases should sound like things a real person would actually say, not robotic or formal
+- Adjust tone for the situation: ${currentSit === 'watercooler' ? 'casual and chill' : currentSit === 'firstdate' ? 'charming and interesting' : 'confident and punchy'}
+- The "coach_voice" fields are optional short asides in the honey badger's voice (snarky, encouraging, chaotic)
+- Keep each card text to 1-2 sentences max
+- The facts MUST be real and current
+- Return ONLY valid JSON, nothing else`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+
+    const data = await res.json();
+
+    // Extract text content from response
+    const textParts = data.content
+      ?.filter((b) => b.type === "text")
+      .map((b) => b.text)
+      .join("") || "";
+
+    // Try to parse JSON from the response
+    const cleaned = textParts.replace(/```json|```/g, "").trim();
+    const result = JSON.parse(cleaned);
+
+    stopLoading();
+    renderResults(result, topic);
+  } catch (err) {
+    console.error(err);
+    stopLoading();
+    document.getElementById('results-area').innerHTML = `
+      <div class="error-msg">
+        🦡 Honey badger ran into a wall. Try again?<br>
+        <small style="color:#666">${err.message}</small>
+      </div>`;
+    document.getElementById('results-area').style.display = 'block';
+  }
+
+  btn.disabled = false;
+}
+
+function renderResults(result, topic) {
+  const area = document.getElementById('results-area');
+
+  const badgeLabels = {
+    phrase: "STOCK PHRASE",
+    fact: "REAL FACT",
+    opinion: "SAFE OPINION",
+    exit: "EMERGENCY EXIT",
+  };
+
+  let html = `<div class="results">`;
+  html += `<div class="results-header"><span style="font-size:1.5rem">🦡</span><h2>Your Bluff Kit</h2></div>`;
+  html += `<div class="results-subtitle">${escHtml(result.topic_summary || '')}</div>`;
+
+  for (const card of result.cards || []) {
+    html += `<div class="bluff-card" data-type="${card.type}">`;
+    html += `<div class="card-badge">${badgeLabels[card.type] || card.type.toUpperCase()}</div>`;
+    html += `<div class="card-text">"${escHtml(card.text)}"`;
+    if (card.coach_voice) {
+      html += `<br><em>🦡 ${escHtml(card.coach_voice)}</em>`;
+    }
+    html += `</div></div>`;
+  }
+
+  if (result.badger_pep_talk) {
+    html += `<div class="coach-note"><strong>🦡 PEP TALK:</strong><br>${escHtml(result.badger_pep_talk)}</div>`;
+  }
+
+  html += `<button class="reset-btn" onclick="resetApp()">🦡 Bluff Something Else</button>`;
+  html += `</div>`;
+
+  area.innerHTML = html;
+  area.style.display = 'block';
+  area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function resetApp() {
+  document.getElementById('topic').value = '';
+  document.getElementById('results-area').style.display = 'none';
+  document.getElementById('topic').focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
